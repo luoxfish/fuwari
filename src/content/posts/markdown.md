@@ -14,6 +14,7 @@ Paragraphs are separated by a blank line.
 
 2nd paragraph. _Italic_, **bold**, and `monospace`. Itemized lists
 look like:
+
 - this one
 - that one
 - the other one
@@ -34,6 +35,7 @@ Unicode is supported. ☺
 ## An h2 header
 
 Here's a numbered list:
+
 1. first item
 2. second item
 3. third item
@@ -68,6 +70,7 @@ for i in range(10):
 ### An h3 header
 
 Now a nested list:
+
 1. First, get these ingredients:
    - carrots
      - celery
