@@ -11,6 +11,7 @@ declare global {
 				}>;
 			}>;
 		};
+		loadPagefind: () => Promise<Window["pagefind"]>;
 	}
 }
 
