@@ -2,6 +2,7 @@
 
 import { getEntry, render } from "astro:content";
 import Markdown from "@components/misc/Markdown.astro";
+import GlassSurface from "../components/glass/GlassSurface.vue";
 import I18nKey from "../i18n/i18nKey";
 import { i18n } from "../i18n/translation";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
@@ -15,11 +16,11 @@ if (!aboutPost) {
 const { Content } = await render(aboutPost);
 ---
 <MainGridLayout title={i18n(I18nKey.about)} description={i18n(I18nKey.about)}>
-    <div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative min-h-32">
-        <div class="card-base z-10 px-9 py-6 relative w-full ">
+    <div class="min-h-32 onload-animation">
+        <GlassSurface client:load class="glass-reading px-5 md:px-9 py-6" tint={0.6}>
             <Markdown class="mt-2">
                 <Content />
             </Markdown>
-        </div>
+        </GlassSurface>
     </div>
 </MainGridLayout>

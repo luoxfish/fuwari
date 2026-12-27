@@ -1,5 +1,10 @@
 @tailwind components;
 
+html, body {
+    max-width: 100%;
+    overflow-x: clip;
+}
+
 @layer components {
     .card-base {
         @apply rounded-[var(--radius-large)] overflow-hidden bg-[var(--card-bg)] transition;

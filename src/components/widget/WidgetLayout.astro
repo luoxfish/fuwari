@@ -2,6 +2,7 @@
 import { Icon } from "astro-icon/components";
 import I18nKey from "../../i18n/i18nKey";
 import { i18n } from "../../i18n/translation";
+import GlassSurface from "../glass/GlassSurface.vue";
 
 interface Props {
 	id: string;
@@ -14,27 +15,21 @@ interface Props {
 const { id, name, isCollapsed, collapsedHeight, style } = Astro.props;
 const className = Astro.props.class;
 ---
-<widget-layout data-id={id} data-is-collapsed={String(isCollapsed)} class={"pb-4 card-base " + className} style={style}>
-    <div class="font-bold transition text-lg text-neutral-900 dark:text-neutral-100 relative ml-8 mt-4 mb-2
-        before:w-1 before:h-4 before:rounded-md before:bg-[var(--primary)]
-        before:absolute before:left-[-16px] before:top-[5.5px]">{name}</div>
-    <div id={id} class:list={["collapse-wrapper px-4 overflow-hidden", {"collapsed": isCollapsed}]}>
+<widget-layout data-id={id} data-is-collapsed={String(isCollapsed)} class={className} style={style}>
+<GlassSurface class="p-4">
+    <h2 class="flex items-center gap-3 mb-3 font-bold text-lg
+        before:w-1 before:h-4 before:rounded-md before:bg-[var(--primary)]">{name}</h2>
+    <div id={id} class:list={["collapse-wrapper overflow-hidden", {"collapsed": isCollapsed}]}
+         style={isCollapsed ? { "--collapsedHeight": collapsedHeight } : undefined}>
         <slot></slot>
     </div>
-    {isCollapsed && <div class="expand-btn px-4 -mb-2">
-        <button class="btn-plain rounded-lg w-full h-9">
-            <div class="text-[var(--primary)] flex items-center justify-center gap-2 -translate-x-2">
-                <Icon name="material-symbols:more-horiz" class="text-[1.75rem]"></Icon> {i18n(I18nKey.more)}
-            </div>
+    {isCollapsed && <div class="expand-btn mt-2 -mb-2">
+        <button type="button" class="glass-action w-full" aria-controls={id} aria-expanded="false">
+            <Icon name="material-symbols:more-horiz" class="text-[1.5rem]" /> {i18n(I18nKey.more)}
         </button>
     </div>}
+</GlassSurface>
 </widget-layout>
-
-<style define:vars={{ collapsedHeight }}>
-    .collapsed {
-        height: var(--collapsedHeight);
-    }
-</style>
 
 <script>
     class WidgetLayout extends HTMLElement {
@@ -45,12 +40,21 @@ const className = Astro.props.class;
                 return;
 
             const id = this.dataset.id;
-            const btn = this.querySelector('.expand-btn');
-            const wrapper = this.querySelector(`#${id}`)
-            btn!.addEventListener('click', () => {
-                wrapper!.classList.remove('collapsed');
-                btn!.classList.add('hidden');
-            })
+            const btn = this.querySelector<HTMLButtonElement>('.expand-btn button');
+            const wrapper = this.querySelector<HTMLElement>(`#${id}`);
+            if (!btn || !wrapper) return;
+            btn.addEventListener('click', () => {
+                const start = wrapper.offsetHeight;
+                wrapper.classList.remove('collapsed');
+                btn.setAttribute('aria-expanded', 'true');
+                btn.parentElement?.classList.add('hidden');
+                if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    wrapper.animate(
+                        [{ height: `${start}px` }, { height: `${wrapper.scrollHeight}px` }],
+                        { duration: 300, easing: 'cubic-bezier(.22,.75,.25,1)' }
+                    );
+                }
+            }, { once: true });
         }
     }
 

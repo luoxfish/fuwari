@@ -21,62 +21,65 @@ const {
 	category,
 	hideTagsForMobile = false,
 	hideUpdateDate = false,
+	class: className,
 } = Astro.props;
-const className = Astro.props.class;
 ---
-
-<div class:list={["flex flex-wrap text-neutral-500 dark:text-neutral-400 items-center gap-4 gap-x-4 gap-y-2", className]}>
-    <!-- publish date -->
-    <div class="flex items-center">
-        <div class="meta-icon"
-        >
-            <Icon name="material-symbols:calendar-today-outline-rounded" class="text-xl"></Icon>
-        </div>
-        <span class="text-50 text-sm font-medium">{formatDateToYYYYMMDD(published)}</span>
-    </div>
-
-    <!-- update date -->
+<div class:list={["post-meta", className]}>
+    <time datetime={published.toISOString()} title={i18n(I18nKey.publishedAt)}>
+        <Icon name="material-symbols:calendar-today-outline-rounded" aria-hidden="true" />
+        {formatDateToYYYYMMDD(published)}
+    </time>
     {!hideUpdateDate && updated && updated.getTime() !== published.getTime() && (
-        <div class="flex items-center">
-            <div class="meta-icon"
-            >
-                <Icon name="material-symbols:edit-calendar-outline-rounded" class="text-xl"></Icon>
-            </div>
-            <span class="text-50 text-sm font-medium">{formatDateToYYYYMMDD(updated)}</span>
-        </div>
+        <time datetime={updated.toISOString()} title="更新于">
+            <Icon name="material-symbols:edit-calendar-outline-rounded" aria-hidden="true" />
+            {formatDateToYYYYMMDD(updated)}
+        </time>
     )}
-
-    <!-- categories -->
-    <div class="flex items-center">
-        <div class="meta-icon"
-        >
-            <Icon name="material-symbols:book-2-outline-rounded" class="text-xl"></Icon>
-        </div>
-        <div class="flex flex-row flex-nowrap items-center">
-            <a href={getCategoryUrl(category)} aria-label={`View all posts in the ${category} category`}
-               class="link-lg transition text-50 text-sm font-medium
-                            hover:text-[var(--primary)] dark:hover:text-[var(--primary)] whitespace-nowrap">
-                {category || i18n(I18nKey.uncategorized)}
-            </a>
-        </div>
-    </div>
-
-    <!-- tags -->
-    <div class:list={["items-center", {"flex": !hideTagsForMobile, "hidden md:flex": hideTagsForMobile}]}>
-        <div class="meta-icon"
-        >
-            <Icon name="material-symbols:tag-rounded" class="text-xl"></Icon>
-        </div>
-        <div class="flex flex-row flex-nowrap items-center">
-            {(tags && tags.length > 0) && tags.map((tag, i) => (
-                <div class:list={[{"hidden": i == 0}, "mx-1.5 text-[var(--meta-divider)] text-sm"]}>/</div>
-                <a href={getTagUrl(tag)} aria-label={`View all posts with the ${tag.trim()} tag`}
-                   class="link-lg transition text-50 text-sm font-medium
-                                hover:text-[var(--primary)] dark:hover:text-[var(--primary)] whitespace-nowrap">
-                    {tag.trim()}
-                </a>
-            ))}
-            {!(tags && tags.length > 0) && <div class="transition text-50 text-sm font-medium">{i18n(I18nKey.noTags)}</div>}
-        </div>
-    </div>
+    <a href={getCategoryUrl(category)} class="post-category">
+        <Icon name="material-symbols:folder-outline-rounded" aria-hidden="true" />
+        {category || i18n(I18nKey.uncategorized)}
+    </a>
+    {tags.map(tag => (
+        <a class:list={["post-tag", { "desktop-tag": hideTagsForMobile }]} href={getTagUrl(tag)}>
+            <span aria-hidden="true">#</span>{tag.trim()}
+        </a>
+    ))}
 </div>
+
+<style>
+    .post-meta {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: .32rem .88rem;
+        color: var(--glass-muted);
+        font-size: .875rem;
+        font-weight: 500;
+    }
+    .post-meta time, .post-meta a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 1.65rem;
+        gap: .38rem;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+        border-radius: .65rem;
+    }
+    .post-meta time {
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+    .post-meta svg { flex: none; width: 1.05rem; height: 1.05rem; }
+    .post-category { color: var(--glass-accent); }
+    .post-meta .post-tag { gap: .13rem; font-weight: 400; }
+    .post-tag span { color: var(--glass-accent); opacity: .76; }
+    .post-meta a { margin-inline: -.33rem; padding: 0 .33rem; }
+    .post-meta a:is(:hover, :focus-visible) { background: var(--glass-wash); color: var(--glass-accent); }
+    @media (prefers-reduced-motion: no-preference) {
+        .post-meta a:active { scale: .97; }
+    }
+    @media (max-width: 767px) {
+        .post-meta .desktop-tag { display: none; }
+        .post-meta { font-size: .92rem; }
+    }
+</style>

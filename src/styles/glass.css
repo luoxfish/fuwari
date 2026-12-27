@@ -1,0 +1,119 @@
+/* The same palette is used by the server-rendered fallback and hydrated glass. */
+:root {
+    color-scheme: light;
+    --glass-tint: #fff;
+    --glass-ink: oklch(0.265 0.033 var(--hue));
+    --glass-muted: oklch(0.46 0.036 var(--hue));
+    --glass-accent: oklch(0.46 0.135 var(--hue));
+    --glass-paper: oklch(0.992 0.006 var(--hue) / .72);
+    --glass-wash: oklch(0.45 0.11 var(--hue) / .075);
+    --glass-hover: oklch(0.5 0.13 var(--hue) / .14);
+    --glass-shadow: 0 2px 5px rgb(28 53 84 / .035), 0 12px 32px rgb(28 53 84 / .065);
+    --glass-spring: cubic-bezier(.21, 1.18, .35, 1);
+    --glass-ease: cubic-bezier(.22, .75, .25, 1);
+}
+:root.dark {
+    color-scheme: dark;
+    --glass-tint: #192534;
+    --glass-ink: oklch(0.96 0.011 var(--hue));
+    --glass-muted: oklch(0.79 0.025 var(--hue));
+    --glass-accent: oklch(0.81 0.10 var(--hue));
+    --glass-paper: oklch(0.245 0.023 var(--hue) / .9);
+    --glass-wash: oklch(0.8 0.065 var(--hue) / .095);
+    --glass-hover: oklch(0.8 0.09 var(--hue) / .17);
+    --glass-shadow: 0 3px 8px rgb(0 0 0 / .09), 0 12px 36px rgb(0 0 0 / .16);
+}
+
+/* Fade the image into the root background before its edge, including in glass captures.
+   The absolutely positioned grid can scroll past the end of the body. */
+.banner-shade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: linear-gradient(
+        transparent 68%,
+        color-mix(in srgb, var(--page-bg) 10%, transparent) 74%,
+        color-mix(in srgb, var(--page-bg) 35%, transparent) 80%,
+        color-mix(in srgb, var(--page-bg) 65%, transparent) 86%,
+        color-mix(in srgb, var(--page-bg) 90%, transparent) 92%,
+        var(--page-bg) 98%
+    );
+}
+.dark .banner-shade {
+    background-color: rgb(12 24 43 / .22);
+}
+@media (max-width: 767px) {
+    #banner img { object-position: 25% center !important; }
+}
+.enable-banner #top-row::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    left: 50%;
+    width: 100vw;
+    height: 10rem;
+    transform: translateX(-50%);
+    background: linear-gradient(rgb(13 38 70 / .5), transparent);
+}
+.glass-chip, .glass-row, .glass-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    max-width: 100%;
+    min-width: 0;
+    color: var(--glass-ink);
+    border-radius: 999px;
+    transition: background-color .2s, color .2s, scale .27s var(--glass-spring);
+    -webkit-tap-highlight-color: transparent;
+}
+.glass-chip {
+    padding: .32rem .72rem;
+    line-height: 1.45;
+    background: var(--glass-wash);
+    color: var(--glass-accent);
+    font-size: .84rem;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+.glass-row {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    border-radius: 1rem;
+    padding: .5rem .75rem;
+    min-height: 2.5rem;
+}
+/* Fit three complete rows in the collapsed category list, including the count badges. */
+#categories .glass-row { padding-block: .25rem; }
+.glass-action {
+    height: 2.6rem;
+    min-width: 2.6rem;
+    padding: 0 .75rem;
+    font-weight: 500;
+}
+.glass-action:is(:disabled, [aria-disabled="true"]) { opacity: .32; pointer-events: none; }
+.glass-action[aria-current="page"], .glass-row[aria-current="page"] {
+    background: var(--glass-hover);
+    color: var(--glass-accent);
+}
+@media (hover: hover) {
+    :is(.glass-chip, .glass-row, .glass-action):not(:disabled):hover {
+        color: var(--glass-accent);
+        background-color: var(--glass-hover);
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    :is(.glass-chip, .glass-row, .glass-action):not(:disabled):active {
+        scale: .97;
+        transition-duration: 90ms;
+    }
+}
+:is(.site-glass-surface, .glass-navbar, .glass-mobile-menu) :is(a, button):focus-visible {
+    outline: 2px solid var(--glass-accent);
+    outline-offset: -2px;
+}
+/* Match the library's calculated tone even with Tailwind 3 utilities. */
+[data-glass-popup][data-glass-tone="dark"], [data-glass-host][data-glass-tone="dark"] { color: #f5f7fb; }
+[data-glass-popup][data-glass-tone="light"], [data-glass-host][data-glass-tone="light"] { color: #182637; }
