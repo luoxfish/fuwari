@@ -197,7 +197,7 @@ onUnmounted(() => {
 		</GlassCard>
 
 		<div class="glass-navbar__actions">
-			<GlassPopover v-model="searchOpen" surface="hybrid" :label="i18n(I18nKey.search)" over="edge" align="end" :side-offset="12" tempo="default">
+			<GlassPopover v-model="searchOpen" surface="hybrid" :label="i18n(I18nKey.search)" over="edge" align="end" tempo="quick">
 				<template #trigger>
 					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
 						<circle cx="10.5" cy="10.5" r="7.5" /><path d="m16 16 5 5" />
@@ -215,7 +215,6 @@ onUnmounted(() => {
 						:layers="layers"
 						:layers-after="0"
 						:limit="8"
-						:arrive="true"
 						empty="没有找到相关文章"
 						tempo="quick"
 						@select="selectResult"
@@ -223,7 +222,7 @@ onUnmounted(() => {
 					<p v-if="searchError && query.trim()" class="glass-status" role="status">{{ searchError }}</p>
 				</div>
 			</GlassPopover>
-			<GlassPopover v-model="settingsOpen" surface="hybrid" label="外观设置" over="edge" align="end" :side-offset="12" tempo="default">
+			<GlassPopover v-model="settingsOpen" surface="hybrid" label="外观设置" over="edge" align="end" tempo="quick">
 				<template #trigger>
 					<svg class="glass-navbar__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.85" aria-hidden="true">
 						<circle cx="12" cy="12" r="4.5" /><path d="M12 1.5v2m0 17v2M1.5 12h2m17 0h2M4.6 4.6 6 6m12 12 1.4 1.4m0-14.8L18 6M6 18l-1.4 1.4"/>
@@ -379,6 +378,9 @@ onUnmounted(() => {
 }
 .glass-navbar__actions [data-slot="popover-trigger"]:is(:focus-visible, [aria-expanded=true], [data-glass-morphing]) > canvas {
 	opacity: 1;
+}
+.glass-navbar__actions [data-slot="popover-trigger"][aria-expanded=true] > canvas {
+	transition: none;
 }
 .glass-navbar__actions [data-slot="popover-trigger"]:not([data-glass-morphing])[aria-expanded=true] { color: var(--glass-ink); }
 .glass-navbar__actions [data-slot="popover-trigger"] svg {
